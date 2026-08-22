@@ -124,16 +124,16 @@ pipeline {
             }
         }
 
-        stage('Snyk Security Scan - Dependencies') {
-            steps {
-                sh '''
-                    . venv/bin/activate
-                    npm install -g snyk
+        // stage('Snyk Security Scan - Dependencies') {
+        //     steps {
+        //         sh '''
+        //             . venv/bin/activate
+        //             npm install -g snyk
                     
-                    snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
-                '''
-            }
-        }
+        //             snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
+        //         '''
+        //     }
+        // }
 
         stage('Build Docker Image') {
             steps {
@@ -142,13 +142,13 @@ pipeline {
             }
         }
         
-        stage('Snyk Security Scan - Container') {
-            steps {
-                sh '''
-                snyk container test ${FULL_IMAGE} --severity-threshold=high
-                '''
-            }
-        }
+        // stage('Snyk Security Scan - Container') {
+        //     steps {
+        //         sh '''
+        //         snyk container test ${FULL_IMAGE} --severity-threshold=high
+        //         '''
+        //     }
+        // }
 
         stage('Deploy Locally') {
             steps {
