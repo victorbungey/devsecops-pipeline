@@ -126,12 +126,12 @@ pipeline {
 
         stage('Snyk Security Scan - Dependencies') {
             steps {
-                sh """
+                sh '''
                     . venv/bin/activate
                     npm install -g snyk
-                    snyk auth \$SNYK_TOKEN
+                    
                     snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
-                """
+                '''
             }
         }
 
@@ -144,7 +144,9 @@ pipeline {
         
         stage('Snyk Security Scan - Container') {
             steps {
-                sh "snyk container test ${FULL_IMAGE} --severity-threshold=high"
+                sh '''
+                snyk container test ${FULL_IMAGE} --severity-threshold=high
+                '''
             }
         }
 
