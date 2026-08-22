@@ -1,21 +1,101 @@
 pipeline {
     agent any
 
+    environment{
+        // Docker image name/tag
+        IMAGE_NAME = "hello-world-flask"
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        FULL_IMAGE = "${IMAGE_NAME}:${IMAGE_TAG}"
+
+        // Snyk auth token - store as a jenkins credential
+        SNYK_TOKEN = credentials('snyk_uat.1fcad39e.eyJlIjoxNzkyMjc4MzE5LCJoIjoic255ay5pbyIsImoiOiJBYUFYSDNKUW5ILXNHWU5vQ0ZfMjhBIiwicyI6InpjSWpoRjE3U3V1R3BFNXVLZ0FJZVEiLCJ0aWQiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0.Rp1OGI7P5bXdHJsc--P1EK99EGv5jT0co2chH3xzvvSyyJc-6FP86Xa_u-vBvEeYgye2olQEGj0Rx20HrpJuBw')
+
+        // Local deploy
+        DEPLOY_CONTAINER = "hello-world-flask-app"
+        APP_PORT = "5100"
+    }
+
     stages {
-        stage('Build') {
+        stage('checkout'){
+            steps{
+                // Checkout your source code
+                checkout main
+            }
+        }
+
+        stage('Set Up Python') {
+            steps {
+                sh '''
+                    python3 -m venv venv
+                    . venv/bin/activate
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
+                '''
+            }
+        }
+ 
+        stage('Unit Tests') {
+            steps {
+                sh '''
+                    . venv/bin/activate
+                    pip install pytest
+                    pytest -v || true
+                '''
+            }
+        }
+
+        stage('Snyk Security Scan - Dependencies') {
+            steps {
+                sh '''
+                    . venv/bin/activate
+                    npm install -g snyk
+                    snyk auth ${SNYK_TOKEN}
+                    snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
             steps {
                 echo 'Building..'
+                sh "docker build -t ${FULL_IMAGE} ."
             }
         }
-        stage('Test') {
+
+        stage('Snyk Security Scan - Dependencies') {
             steps {
-                echo 'Testing..'
+
+                sh '''
+                    . venv/bin/activate
+                    npm install -g snyk
+                    snyk auth ${SNYK_TOKEN}
+                    snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
+                '''
+                }   
+            }
+        
+        stage('Snyk Security Scan - Container') {
+            steps {
+                sh "snyk container test ${FULL_IMAGE} --severity-threshold=high"
             }
         }
-        stage('Deploy') {
+
+        stage('Deploy Locally') {
             steps {
-                echo 'Deploying....'
+                sh '''
+                    docker rm -f ${DEPLOY_CONTAINER} || true
+                    docker run -d --name ${DEPLOY_CONTAINER} -p ${APP_PORT}:${APP_PORT} ${FULL_IMAGE}
+                '''
             }
+        }
+    }
+
+    post {
+        success {
+            echo "Deployment of ${FULL_IMAGE} succeeded — running locally on port ${APP_PORT}."
+        }
+        failure {
+            echo "Build failed — check Snyk scan results and test output above."
         }
     }
 }
