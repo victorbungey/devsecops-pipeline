@@ -8,7 +8,7 @@ pipeline {
         FULL_IMAGE = "${IMAGE_NAME}:${IMAGE_TAG}"
 
         // Snyk auth token - store as a jenkins credential
-        SNYK_TOKEN = credentials('snyk_uat.1fcad39e.eyJlIjoxNzkyMjc4MzE5LCJoIjoic255ay5pbyIsImoiOiJBYUFYSDNKUW5ILXNHWU5vQ0ZfMjhBIiwicyI6InpjSWpoRjE3U3V1R3BFNXVLZ0FJZVEiLCJ0aWQiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0.Rp1OGI7P5bXdHJsc--P1EK99EGv5jT0co2chH3xzvvSyyJc-6FP86Xa_u-vBvEeYgye2olQEGj0Rx20HrpJuBw')
+        SNYK_TOKEN = credentials('snyk_uat.1fcad39e.eyJlIjoxNzk1MTc0MjgxLCJoIjoic255ay5pbyIsImoiOiJBYUFwUGZiT050dWtoSGtRQlFVa2RRIiwicyI6InpjSWpoRjE3U3V1R3BFNXVLZ0FJZVEiLCJ0aWQiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0.moZPCuu332fZiUB5rGautXRzsQlZp1SwbLMXwdq3h2lE7tXlqLGVnAn4gvQYsF7w8WenoB3N40A-F8gL6itsDQ')
 
         // Local deploy
         DEPLOY_CONTAINER = "hello-world-flask-app"
