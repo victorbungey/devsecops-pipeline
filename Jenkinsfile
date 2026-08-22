@@ -16,12 +16,6 @@ pipeline {
     }
 
     stages {
-        stage('checkout'){
-            steps{
-                // Checkout your source code
-                checkout main
-            }
-        }
 
         stage('Set Up Python') {
             steps {
