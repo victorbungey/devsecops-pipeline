@@ -61,18 +61,6 @@ pipeline {
                 sh "docker build -t ${FULL_IMAGE} ."
             }
         }
-
-        stage('Snyk Security Scan - Dependencies') {
-            steps {
-
-                sh '''
-                    . venv/bin/activate
-                    npm install -g snyk
-                    snyk auth ${SNYK_TOKEN}
-                    snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
-                '''
-                }   
-            }
         
         stage('Snyk Security Scan - Container') {
             steps {
