@@ -88,7 +88,7 @@ pipeline {
 
     environment {
         // Docker image name/tag
-        IMAGE_NAME = "hello-world-flask"
+        IMAGE_NAME = "app"
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         FULL_IMAGE = "${IMAGE_NAME}:${IMAGE_TAG}"
 
